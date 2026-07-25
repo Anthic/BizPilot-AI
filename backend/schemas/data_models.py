@@ -10,6 +10,7 @@ class RegisterRequest(BaseModel):
     email : str
     password : str
     business_name : str
+    currency : str = "USD"
 
 # connectors 
 class UploadResult (BaseModel) :

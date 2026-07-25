@@ -26,7 +26,8 @@ def register(req: RegisterRequest):
         #create business
         biz = client.table("businesses").insert({
             "name" : req.business_name,
-            "owner_id" : user_id
+            "owner_id" : user_id,
+            "currency": req.currency.upper()
         }).execute().data[0]
 
         #crate user profile 
