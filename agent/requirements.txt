@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+supabase
+python-dotenv
+python-multipart
+pandas
+openpyxl
+pydantic
+langgraph
+groq

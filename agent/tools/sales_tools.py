@@ -1,22 +1,32 @@
+import logging
 from datetime import date
 from services.supabase import get_client
 
 
 
-
+logger = logging.getLogger(__name__)
 #currency checking 
 
-def _get_currency(business_id: str) -> str:
-    """Fetch the currency code for this business. Cached per request."""
-    client = get_client()
-    result = (
-        client.table("businesses")
-        .select("currency")
-        .eq("id", business_id)
-        .single()
-        .execute()
-    )
-    return result.data.get("currency", "BDT") if result.data else "BDT"
+def _get_currency(business_id: str = "") -> str:
+    """Fetch the exact currency code (USD, EUR, GBP, BDT, etc.) for this business."""
+    if not business_id:
+        return "USD"
+    try:
+        client = get_client()
+        result = (
+            client.table("businesses")
+            .select("currency")
+            .eq("id", business_id)
+            .execute()
+        )
+        if result.data and len(result.data) > 0:
+            user_currency = result.data[0].get("currency")
+            if user_currency:
+                return user_currency.upper()
+    except Exception as err:
+        logger.warning(f"Failed to fetch currency for {business_id}: {err}")
+    return "USD"
+
 
 #get order tools
 def get_orders_today(business_id : str) -> dict :
@@ -69,7 +79,7 @@ def get_orders_by_range(business_id : str, start_date : str, end_date : str) -> 
 def get_top_products(business_id : str, limit : int = 5)-> dict:    
     """Top N products by name."""
     client = get_client()
-    currency = _get_currency()
+    currency = _get_currency(business_id)
     rows = (
         client.table("products")
         .select("name, stock_qty, unit_cost")
