@@ -19,11 +19,19 @@ class UploadResult (BaseModel) :
     errors : list[str]
 
 #agent 
+# NOTE: business_id is NOT in this model — it is extracted from the JWT
+# by the get_business_id dependency in the router, not sent by the frontend.
 class ChatRequest(BaseModel): 
     message : str
-    business_id : str
     response_mode : str = "chat"
 class ChatResponse(BaseModel):
     reply : str
     agent_used : str
     data : Optional[dict] =None
+
+# dashboard
+class DashboardStats(BaseModel):
+    today_revenue: float
+    currency: str
+    pending_payments: int
+    low_stock_count: int

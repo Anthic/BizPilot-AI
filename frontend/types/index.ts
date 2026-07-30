@@ -48,7 +48,11 @@ export interface ChatResponse {
     agent_used : string
     data ?: AgentDateResult
 }
-
+export interface UploadResponse {
+  rows_processed: number;
+  rows_failed: number;
+  errors: string[];
+}
 
 
 export interface AuthState {

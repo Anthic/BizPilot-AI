@@ -8,9 +8,10 @@ _backend_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _backend_dir not in sys.path:
     sys.path.insert(0, _backend_dir)
 
-from fastapi import APIRouter, UploadFile, File, Form, HTTPException
+from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends
 from schemas.data_models import UploadResult
 from services.supabase import get_client
+from services.auth import get_business_id
 from connectors.csv_connector import CSVConnector
 
 router = APIRouter()
@@ -19,12 +20,17 @@ router = APIRouter()
 @router.post("/upload", response_model=UploadResult)
 async def upload_file(
     file: UploadFile = File(...),
-    business_id: str = Form(...),
     column_map: str = Form(default="{}"),
+    business_id: str = Depends(get_business_id),
 ):
     """
     Accept CSV or XLSX file → parse with CSVConnector → write to Supabase.
     column_map: optional JSON string e.g. '{"Sale Date": "created_at"}'
+
+    SECURITY: `business_id` is NOT read from the form body. It is injected by
+    the `get_business_id` dependency, which extracts it from the Supabase JWT
+    in the `Authorization` header. This prevents a user from uploading data
+    into another business's tables.
     """
     # ── 1. Extension check (case-insensitive) — fixes PDF/PNG hang ───────
     if not file.filename.lower().endswith((".csv", ".xlsx")):
@@ -83,7 +89,7 @@ async def upload_file(
     return UploadResult(
         rows_processed=rows_processed,
         rows_failed=rows_failed,
-        errors=errors[:10],  
+        errors=errors[:10],
     )
 
 
