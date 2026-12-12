@@ -1,7 +1,4 @@
 # Environment - NEVER commit real env files
-.env
-.env.local
-.env.production
 
 # Python
 __pycache__/
@@ -28,5 +25,5 @@ supabase/.temp/
 Thumbs.db
 
 # IDE
-.vscode/settings.json
 .idea/
+config.bat
