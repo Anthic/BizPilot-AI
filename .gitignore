@@ -1,3 +1,8 @@
+# env files (restored)
+.env
+.env.local
+.env.production
+
 # Environment - NEVER commit real env files
 
 # Python
